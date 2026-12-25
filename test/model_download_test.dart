@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sih_voice_bridge/app/services/model_catalog_service.dart';
 import 'package:sih_voice_bridge/app/services/model_download_service.dart';
 import 'package:sih_voice_bridge/app/services/model_manager.dart';
 import 'support/model_fakes.dart';
@@ -34,6 +35,100 @@ void main() {
     service.dispose();
     await bridge.dispose();
     await root.delete(recursive: true);
+  });
+
+  test('Firebase Hosting uses versioned paths and keeps release mirrors',
+      () async {
+    final release = await ModelCatalogService(hostingSite: '').load();
+    final hosted =
+        await ModelCatalogService(hostingSite: 'itantra-test').load();
+    expect(hosted.keys, unorderedEquals(release.keys));
+    for (final entry in hosted.entries) {
+      final original = release[entry.key]!;
+      final item = entry.value;
+      const base = 'https://itantra-test.web.app/models/v0.1.0';
+      expect(item.modelUrl, '$base/${item.modelFile}');
+      expect(item.tokensUrl, '$base/${item.tokensFile}');
+      expect(item.modelFallbackUrl, original.modelUrl);
+      expect(item.tokensFallbackUrl, original.tokensUrl);
+      expect(item.modelSha256, original.modelSha256);
+      expect(item.tokensSha256, original.tokensSha256);
+      expect(original.modelFallbackUrl, isNull);
+    }
+    expect(hosted['hi']!.tokensUrl, hosted['bn']!.tokensUrl);
+  });
+
+  test('Hosting site is an ID, never a URL, path or arbitrary host', () {
+    for (final invalid in [
+      '../path',
+      'not.valid',
+      'x:8080',
+      'user@host',
+      'http://example.org'
+    ]) {
+      expect(() => ModelCatalogService.hostingBase(invalid, '0.1.0'),
+          throwsFormatException);
+    }
+    expect(() => ModelCatalogService.hostingBase('demo-it', '../v'),
+        throwsFormatException);
+  });
+
+  test('Firebase HTTP failure retries exactly once on each verified mirror',
+      () async {
+    final model = catalog.models['en']!;
+    final mirrored = SttModelInfo(
+      languageCode: 'en',
+      type: model.type,
+      modelFile: model.modelFile,
+      tokensFile: model.tokensFile,
+      modelSizeBytes: model.modelSizeBytes,
+      tokensSizeBytes: model.tokensSizeBytes,
+      modelSha256: model.modelSha256,
+      tokensSha256: model.tokensSha256,
+      modelUrl: 'https://demo-it.web.app/models/v0.1.0/${model.modelFile}',
+      tokensUrl: 'https://demo-it.web.app/models/v0.1.0/${model.tokensFile}',
+      modelFallbackUrl: model.modelUrl,
+      tokensFallbackUrl: model.tokensUrl,
+    );
+    bridge.failHost = 'demo-it.web.app';
+    await service.downloadModel(model: mirrored);
+    expect(bridge.urls, [
+      mirrored.modelUrl,
+      model.modelUrl,
+      mirrored.tokensUrl,
+      model.tokensUrl
+    ]);
+    expect(await service.isModelDownloaded('en'), isTrue);
+  });
+
+  test('paused tokenizer can restart without losing verified model or queue',
+      () async {
+    await writeInternal(root, 'en/stt-en-model.int8.onnx',
+        catalog.files['stt-en-model.int8.onnx']!);
+    bridge.states['tokens_en'] = {
+      'downloadId': 42,
+      'status': 'paused',
+      'reason': 2,
+      'bytesDownloaded': 4,
+      'totalBytes': 10,
+    };
+    final models = manager(service);
+    addTearDown(models.dispose);
+    var retried = false;
+    models.addListener(() {
+      if (!retried && models.canRestart) {
+        retried = true;
+        expect(models.statusFor('en'), contains('internet'));
+        models.restartPaused();
+      }
+    });
+    await models
+        .downloadSelection(['en', 'hi']).timeout(const Duration(seconds: 10));
+    expect(retried, isTrue);
+    expect(bridge.cancelled, ['tokens_en']);
+    expect(bridge.startOrder, ['tokens_en', 'hi', 'tokens_indic']);
+    expect(models.downloadedLanguages, ['en', 'hi']);
+    expect(models.canRestart, isFalse);
   });
 
   test('an existing model still downloads its missing tokenizer', () async {

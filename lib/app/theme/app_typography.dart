@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
 /// Typography system balancing Space Grotesk, Plus Jakarta Sans, and JetBrains Mono.
 abstract final class AppTypography {
   // Display & Headers (Space Grotesk)
-  static final TextStyle displayLg = GoogleFonts.spaceGrotesk(
+  static const TextStyle displayLg = TextStyle(
+    fontFamily: 'SpaceGrotesk',
     fontSize: 32,
     height: 1.2,
     letterSpacing: -0.02,
@@ -14,7 +14,8 @@ abstract final class AppTypography {
     color: AppColors.onSurface,
   );
 
-  static final TextStyle headlineLg = GoogleFonts.spaceGrotesk(
+  static const TextStyle headlineLg = TextStyle(
+    fontFamily: 'SpaceGrotesk',
     fontSize: 24,
     height: 1.3,
     letterSpacing: -0.01,
@@ -22,21 +23,24 @@ abstract final class AppTypography {
     color: AppColors.onSurface,
   );
 
-  static final TextStyle headlineMd = GoogleFonts.spaceGrotesk(
+  static const TextStyle headlineMd = TextStyle(
+    fontFamily: 'SpaceGrotesk',
     fontSize: 18,
     height: 1.35,
     fontWeight: FontWeight.w600,
     color: AppColors.onSurface,
   );
 
-  static final TextStyle headlineSm = GoogleFonts.spaceGrotesk(
+  static const TextStyle headlineSm = TextStyle(
+    fontFamily: 'SpaceGrotesk',
     fontSize: 15,
     height: 1.4,
     fontWeight: FontWeight.w600,
     color: AppColors.onSurface,
   );
 
-  static final TextStyle labelCaps = GoogleFonts.spaceGrotesk(
+  static const TextStyle labelCaps = TextStyle(
+    fontFamily: 'SpaceGrotesk',
     fontSize: 11,
     height: 1.2,
     letterSpacing: 0.08,
@@ -45,21 +49,24 @@ abstract final class AppTypography {
   );
 
   // Body Prose (Plus Jakarta Sans)
-  static final TextStyle bodyLg = GoogleFonts.plusJakartaSans(
+  static const TextStyle bodyLg = TextStyle(
+    fontFamily: 'PlusJakartaSans',
     fontSize: 16,
     height: 1.5,
     fontWeight: FontWeight.w500,
     color: AppColors.onSurface,
   );
 
-  static final TextStyle bodyMd = GoogleFonts.plusJakartaSans(
+  static const TextStyle bodyMd = TextStyle(
+    fontFamily: 'PlusJakartaSans',
     fontSize: 14,
     height: 1.45,
     fontWeight: FontWeight.w400,
     color: AppColors.onSurface,
   );
 
-  static final TextStyle bodySm = GoogleFonts.plusJakartaSans(
+  static const TextStyle bodySm = TextStyle(
+    fontFamily: 'PlusJakartaSans',
     fontSize: 12,
     height: 1.4,
     fontWeight: FontWeight.w400,
@@ -67,7 +74,8 @@ abstract final class AppTypography {
   );
 
   // Monospace Telemetry (JetBrains Mono)
-  static final TextStyle telemetryLg = GoogleFonts.jetBrainsMono(
+  static const TextStyle telemetryLg = TextStyle(
+    fontFamily: 'JetBrainsMono',
     fontSize: 15,
     height: 1.3,
     letterSpacing: 0.03,
@@ -75,7 +83,8 @@ abstract final class AppTypography {
     color: AppColors.secondary,
   );
 
-  static final TextStyle telemetryMd = GoogleFonts.jetBrainsMono(
+  static const TextStyle telemetryMd = TextStyle(
+    fontFamily: 'JetBrainsMono',
     fontSize: 13,
     height: 1.3,
     letterSpacing: 0.02,
@@ -83,7 +92,8 @@ abstract final class AppTypography {
     color: AppColors.onSurface,
   );
 
-  static final TextStyle telemetrySm = GoogleFonts.jetBrainsMono(
+  static const TextStyle telemetrySm = TextStyle(
+    fontFamily: 'JetBrainsMono',
     fontSize: 11,
     height: 1.2,
     letterSpacing: 0.05,

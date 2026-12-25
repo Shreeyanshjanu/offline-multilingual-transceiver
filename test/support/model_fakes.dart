@@ -41,6 +41,8 @@ class TestDownloadBridge extends NativeBridgeService {
   final Map<String, int> starts = {};
   final List<String> cancelled = [];
   final List<String> startOrder = [];
+  final List<String> urls = [];
+  String? failHost;
   bool hold = false;
   bool corrupt = false;
   int _nextId = 1;
@@ -60,7 +62,13 @@ class TestDownloadBridge extends NativeBridgeService {
     };
   }
 
-  Future<int> _start(String key, String name) async {
+  Future<int> _start(String key, String name, String url) async {
+    urls.add(url);
+    if (Uri.parse(url).host == failHost) {
+      final id = _nextId++;
+      states[key] = {'downloadId': id, 'status': 'failed', 'reason': 503};
+      return id;
+    }
     if (states.containsKey(key)) return states[key]!['downloadId'] as int;
     starts[key] = (starts[key] ?? 0) + 1;
     startOrder.add(key);
@@ -79,13 +87,13 @@ class TestDownloadBridge extends NativeBridgeService {
           {required String languageCode,
           required String modelUrl,
           required String modelFileName}) =>
-      _start(languageCode, modelFileName);
+      _start(languageCode, modelFileName, modelUrl);
   @override
   Future<int?> startTokenDownload(
           {required String key,
           required String tokensUrl,
           required String tokensFileName}) =>
-      _start('tokens_$key', tokensFileName);
+      _start('tokens_$key', tokensFileName, tokensUrl);
   @override
   Future<Map<dynamic, dynamic>?> getModelDownloadStatus(String code) async =>
       states[code];

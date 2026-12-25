@@ -12,12 +12,14 @@ class ModelDownloadProgress {
     required this.totalBytes,
     required this.progress,
     this.status = 'Downloading',
+    this.paused = false,
   });
   final String languageCode;
   final int receivedBytes;
   final int totalBytes;
   final double progress;
   final String status;
+  final bool paused;
 }
 
 class _Artifact {
@@ -26,12 +28,16 @@ class _Artifact {
       required this.size,
       required this.digest,
       required this.start,
+      required this.url,
+      required this.fallbackUrl,
       required this.query,
       required this.reset});
   final File file;
   final int size;
   final String digest;
-  final Future<int?> Function() start;
+  final String url;
+  final String? fallbackUrl;
+  final Future<int?> Function(String url) start;
   final Future<Map<dynamic, dynamic>?> Function() query;
   final Future<void> Function() reset;
 }
@@ -53,6 +59,10 @@ class ModelDownloadService {
   final Duration pollInterval;
   final Map<String, (int, DateTime, DateTime, String)> _verified = {};
   final Map<String, Future<bool>> _imports = {};
+  final Set<String> _restartRequests = {};
+
+  // Let the current polling loop restart the file without adding an observer.
+  void restartPaused(String code) => _restartRequests.add(code);
   bool _disposed = false;
 
   Future<_Artifact> _artifact(SttModelInfo model, {bool tokens = false}) async {
@@ -69,14 +79,14 @@ class ModelDownloadService {
           : '$root/$code/${model.modelFile}'),
       size: tokens ? model.tokensSizeBytes : model.modelSizeBytes,
       digest: tokens ? model.tokensSha256 : model.modelSha256,
-      start: () => tokens
+      url: tokens ? model.tokensUrl : model.modelUrl,
+      fallbackUrl: tokens ? model.tokensFallbackUrl : model.modelFallbackUrl,
+      start: (url) => tokens
           ? nativeBridgeService.startTokenDownload(
-              key: key,
-              tokensUrl: model.tokensUrl,
-              tokensFileName: model.tokensFile)
+              key: key, tokensUrl: url, tokensFileName: model.tokensFile)
           : nativeBridgeService.startModelDownload(
               languageCode: code,
-              modelUrl: model.modelUrl,
+              modelUrl: url,
               modelFileName: model.modelFile),
       query: () => tokens
           ? nativeBridgeService.getTokenDownloadStatus(key)
@@ -206,7 +216,12 @@ class ModelDownloadService {
     final double fraction = total > 0 ? (received / total).clamp(0, 1) : 0;
     final String status = switch (state['status']) {
       'successful' => 'Verifying download',
-      'paused' => 'Waiting for Android to resume',
+      'paused' => switch (state['reason']) {
+          1 => 'Download paused. Android will retry automatically.',
+          2 => 'Download paused. Check your internet connection.',
+          3 => 'Download paused. Connect to Wi-Fi.',
+          _ => 'Waiting for Android to resume',
+        },
       'pending' => 'Waiting to download',
       'failed' => 'Download failed',
       _ => 'Downloading',
@@ -216,6 +231,7 @@ class ModelDownloadService {
         receivedBytes: received,
         totalBytes: total,
         progress: (offset + fraction * weight).clamp(0, 0.999),
+        paused: state['status'] == 'paused',
         status: status);
   }
 
@@ -245,7 +261,8 @@ class ModelDownloadService {
   ) async {
     if (await _recover(artifact)) return;
     _checkActive();
-    if (await artifact.start() == null) {
+    String? fallback = artifact.fallbackUrl;
+    if (await artifact.start(artifact.url) == null) {
       throw StateError('Unable to start the Android download.');
     }
     while (true) {
@@ -257,6 +274,16 @@ class ModelDownloadService {
       final ModelDownloadProgress? progress =
           _progress(code, status, offset, weight);
       if (progress != null) onProgress?.call(progress);
+      if (_restartRequests.remove(code) && status['status'] == 'paused') {
+        _checkActive();
+        await artifact.reset();
+        _checkActive();
+        if (await artifact.start(fallback ?? artifact.url) == null) {
+          throw StateError('Unable to restart the Android download.');
+        }
+        fallback = null;
+        continue;
+      }
       switch (status['status']) {
         case 'successful':
           if (!await _recover(artifact)) {
@@ -265,6 +292,20 @@ class ModelDownloadService {
           return;
         case 'failed':
           await artifact.reset();
+          // Only retry a terminal network/HTTP failure, never a failed digest.
+          final reason = status['reason'];
+          if (fallback != null &&
+              reason is int &&
+              ((reason >= 400 && reason < 600) ||
+                  reason == 1002 ||
+                  reason == 1004 ||
+                  reason == 1005)) {
+            _checkActive();
+            if (await artifact.start(fallback) != null) {
+              fallback = null;
+              continue;
+            }
+          }
           throw StateError(
               'Android download failed (${status['reason']}). Please retry.');
         case 'pending':

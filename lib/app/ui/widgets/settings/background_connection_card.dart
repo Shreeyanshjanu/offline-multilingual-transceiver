@@ -18,7 +18,7 @@ class BackgroundConnectionCard extends StatelessWidget {
         border: Border.all(color: AppColors.outline),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('BACKGROUND CONNECTION', style: AppTypography.headlineSm),
+        const Text('BACKGROUND CONNECTION', style: AppTypography.headlineSm),
         Material(
           color: Colors.transparent,
           child: SwitchListTile.adaptive(
@@ -51,12 +51,12 @@ class BackgroundConnectionCard extends StatelessWidget {
             style: AppTypography.bodySm),
         if (status.enabled && !status.notificationsAllowed) ...[
           const SizedBox(height: 8),
-          Text(
+          const Text(
               'Notifications are off. The connection can still run; Android shows it in Active Apps.',
               style: AppTypography.bodySm),
         ],
         const SizedBox(height: 8),
-        Text(
+        const Text(
             'Battery restrictions can delay local messages while the screen is off. For greater reliability, review the app’s battery settings. Android can still stop the service.',
             style: AppTypography.bodySm),
         Align(

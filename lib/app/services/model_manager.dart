@@ -56,6 +56,18 @@ class ModelManager extends ChangeNotifier {
   String statusFor(String code) =>
       _progress[code]?.status ?? 'Preparing download';
   bool isDownloaded(String code) => _downloaded.contains(code.toLowerCase());
+  bool get canRestart =>
+      _activeLanguage != null &&
+      isDownloading &&
+      _progress[_activeLanguage]?.paused == true;
+
+  void restartPaused() {
+    if (!canRestart) return;
+    final code = _activeLanguage!;
+    _downloads.restartPaused(code);
+    _progress.remove(code);
+    _notify();
+  }
 
   // Coalesce overlapping scans, but refresh again on every later resume.
   Future<void> initialize() {
