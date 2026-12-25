@@ -37,6 +37,21 @@ void main() {
     await root.delete(recursive: true);
   });
 
+  test('standard build selects the deployed Firebase site and GitHub mirror',
+      () async {
+    const configured = String.fromEnvironment('FIREBASE_HOSTING_SITE',
+        defaultValue: 'itantra-voice-6e83a1');
+    final model = await ModelCatalogService().get('en');
+    if (configured.isEmpty) {
+      expect(Uri.parse(model.modelUrl).host, 'github.com');
+      expect(model.modelFallbackUrl, isNull);
+    } else {
+      expect(Uri.parse(model.modelUrl).host, '$configured.web.app');
+      expect(Uri.parse(model.tokensUrl).host, '$configured.web.app');
+      expect(Uri.parse(model.modelFallbackUrl!).host, 'github.com');
+    }
+  });
+
   test('Firebase Hosting uses versioned paths and keeps release mirrors',
       () async {
     final release = await ModelCatalogService(hostingSite: '').load();

@@ -18,7 +18,11 @@ On 25 December 2026 a Moto G85 5G running Android 16 was tested over USB. The de
 | live wire | Live wire | 82.94 ms |
 | not a fire | Not a fire | 82.87 ms |
 
-These are individual observations from the updated debug build, not averages, word error rates or round-trip times. No claim is made about noisy speech, other languages, audible speaker output, two-phone Wi-Fi range, real emergency use or production Firebase availability.
+These are individual observations from the updated debug build, not averages, word error rates or round-trip times. No claim is made about noisy speech, other languages, audible speaker output, two-phone Wi-Fi range or real emergency use.
+
+## Production model delivery
+
+After device testing, the [Firebase mirror](firebase-hosting.md) went live. From the computer, the English and Hindi models and two tokenizers (329,325,322 bytes) and eight other models (1,580,754,049 bytes) all passed full size and SHA-256 checks against the manifest. The final Firebase-configured ARM64 debug APK was built separately. The phone disconnected before this final build could be installed, so the device checks above cover the earlier build with the local English pack.
 
 ## Reproduce
 

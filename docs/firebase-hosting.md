@@ -1,6 +1,10 @@
 # Firebase Hosting for speech models
 
-The runtime needs public, immutable model files, not an online database. The original manifest uses GitHub Releases. There is no Supabase client, table migration or Supabase storage URL in the tracked app. The mirror is built from the checked model exports, not a copy of any unrelated remote bucket.
+The runtime needs public, versioned model files, not an online database. The default build uses the dedicated `itantra-voice-6e83a1` Firebase Hosting site. The original GitHub Releases URLs remain in the manifest for fallback. There is no Supabase client, table migration or Supabase storage URL in the tracked app. The mirror is built from checked model exports, not a copy of any unrelated remote bucket.
+
+## Live mirror
+
+On 25 December 2026 the emulator and the live Hosting site each served the ten ONNX files and two tokenizers. Every public URL returned HTTP 200 on a HEAD request, the expected content length and byte-range support. The complete file contents matched all 12 byte counts and SHA-256 digests (1,910,079,371 bytes total). The live checks ran on a computer, not on Android. Check the small [English tokenizer](https://itantra-voice-6e83a1.web.app/models/v0.1.0/stt-en-tokens.txt) without downloading a model.
 
 ## Before deploying
 
@@ -17,7 +21,7 @@ node tools/firebase-models.mjs stage
 firebase emulators:exec --project demo-itantra --only hosting "node tools/firebase-models.mjs emulator"
 ```
 
-On 25 December 2026 both checks returned 12 verified files. The second downloaded and hashed every file through the local Firebase Hosting emulator. No production uploads are implied by these checks.
+The first command stages and hashes each local file. The second downloads and hashes every file through the local Firebase Hosting emulator. Neither command deploys to production.
 
 ## Publish to an authorized project
 
@@ -39,4 +43,4 @@ The catalog requests `https://SITE_ID.web.app/models/v0.1.0/FILE_NAME`. The Andr
 
 ## Cutover and rollback
 
-On a fresh test install, download one English and one Indic pack, verify both load, then try local speech after disconnecting internet access while keeping the LAN connected. Check the Hosting request logs or metrics as appropriate; an existing cached file or a successful fallback alone does not prove Firebase delivery. Build without the define to restore GitHub-only downloads. Do not retire any older file storage until the deployed path and any additional assets have been checked.
+On a fresh test install, download one English and one Indic pack, verify both load, then try local speech after disconnecting internet access while keeping the LAN connected. Check Hosting metrics; an existing cached file or a successful fallback alone does not prove Firebase delivery. Build with `--dart-define=FIREBASE_HOSTING_SITE=` (empty value) to restore GitHub-only downloads. Omitting the flag selects the verified iTantra site. Do not retire older file storage until any additional assets have been checked.

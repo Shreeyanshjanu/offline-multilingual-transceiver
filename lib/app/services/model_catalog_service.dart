@@ -62,7 +62,10 @@ class SttModelInfo {
 
 class ModelCatalogService {
   ModelCatalogService({
-    this.hostingSite = const String.fromEnvironment('FIREBASE_HOSTING_SITE'),
+    this.hostingSite = const String.fromEnvironment(
+      'FIREBASE_HOSTING_SITE',
+      defaultValue: 'itantra-voice-6e83a1',
+    ),
   });
 
   final String hostingSite;

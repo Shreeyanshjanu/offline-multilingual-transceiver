@@ -12,7 +12,7 @@
   <a href="lib/app/services/"><img alt="Dart services" src="https://img.shields.io/badge/Dart-services-172629?style=flat-square&amp;logo=dart&amp;logoColor=71CBFD"></a>
   <a href="android/app/src/main/kotlin/com/sih/voicebridge/"><img alt="Kotlin native bridge" src="https://img.shields.io/badge/Kotlin-native-172629?style=flat-square&amp;logo=kotlin&amp;logoColor=C19BFF"></a>
   <a href="android/app/build.gradle"><img alt="Android API 24 or newer" src="https://img.shields.io/badge/Android-API%2024%2B-172629?style=flat-square&amp;logo=android&amp;logoColor=88F6A3"></a>
-  <a href="docs/firebase-hosting.md"><img alt="Optional Firebase Hosting" src="https://img.shields.io/badge/Firebase-Hosting-172629?style=flat-square&amp;logo=firebase&amp;logoColor=FFCA28"></a>
+  <a href="docs/firebase-hosting.md"><img alt="Firebase Hosting" src="https://img.shields.io/badge/Firebase-Hosting-172629?style=flat-square&amp;logo=firebase&amp;logoColor=FFCA28"></a>
 </p>
 
 # iTantra
@@ -116,7 +116,7 @@ Read the [background guide](docs/background-connection.md) and [lifecycle checks
 <details>
 <summary><strong>How are downloads hosted, checked and recovered?</strong></summary>
 
-Builds configured with `FIREBASE_HOSTING_SITE` request files from Firebase Hosting. Eligible HTTP or transfer failures trigger one attempt against [GitHub Releases](https://github.com/Shreeyanshjanu/offline-multilingual-transceiver/releases/tag/v0.1.0-models). Unconfigured builds use GitHub directly. No cloud service is involved in message delivery.
+The default build requests versioned files from **Firebase Hosting**. Eligible HTTP or transfer failures trigger one attempt against [GitHub Releases](https://github.com/Shreeyanshjanu/offline-multilingual-transceiver/releases/tag/v0.1.0-models). Set `--dart-define=FIREBASE_HOSTING_SITE=` to use only GitHub. No cloud service is involved in message delivery.
 
 ```mermaid
 flowchart TD
@@ -139,14 +139,14 @@ Android can resume a paused download automatically. **Restart this file from 0%*
 
 ## Device tests
 
-**25 December 2026 · Moto G85 5G · Android 16 · Debug build.** The English pack was verified and loaded over USB after a network pause. This session did not validate a production Firebase download.
+**25 December 2026 · Moto G85 5G · Android 16 · Debug build.** The English pack was verified and loaded over USB after a network pause. The production Firebase mirror was verified independently from a computer, not through Android DownloadManager on the phone.
 
 | Check | Result | Coverage |
 | :--- | :--- | :--- |
-| [Flutter](test/) | 79 passed | UI, state, model recovery and messaging |
+| [Flutter](test/) | 80 passed | UI, state, model recovery and messaging |
 | [Kotlin](android/app/src/test/) | 13 passed | Native audio pipeline and local sockets |
 | [Android device](android/app/src/androidTest/) | 6 passed | Microphone handoff, recognition, protocol and persistence |
-| [Firebase Hosting emulator](tools/firebase-models.mjs) | 12 / 12 files | 1,910,079,371 bytes verified against the manifest |
+| [Firebase Hosting](docs/firebase-hosting.md) | 12 / 12 files | Emulator and production downloads verified: 1,910,079,371 bytes per catalog |
 | Host relay | Passed | Phone forwarded a test between two ADB clients and displayed the message |
 | Dart analysis | Clean | No issues in `lib` or `test` |
 
@@ -160,7 +160,7 @@ Each bar is **one decode of a synthetic English phrase**, not total latency or a
 - Two physical phones on Wi-Fi and a hotspot, including reconnection.
 - Human speech in noisy conditions and recognition with each Indic pack.
 - Audible playback on the target devices with installed offline voices.
-- Fresh downloads and interrupted transfers from a live Firebase site.
+- Fresh and interrupted Firebase downloads through Android DownloadManager on a phone.
 
 </details>
 
