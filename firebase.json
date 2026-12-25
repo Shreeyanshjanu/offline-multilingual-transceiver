@@ -1,0 +1,19 @@
+{
+  "hosting": {
+    "public": "build/firebase-models",
+    "ignore": ["**/.*", "**/node_modules/**"],
+    "headers": [
+      {
+        "source": "/models/**",
+        "headers": [
+          { "key": "Cache-Control", "value": "public,max-age=86400,no-transform" },
+          { "key": "X-Content-Type-Options", "value": "nosniff" }
+        ]
+      }
+    ]
+  },
+  "emulators": {
+    "hosting": { "host": "127.0.0.1", "port": 5017 },
+    "ui": { "enabled": false }
+  }
+}

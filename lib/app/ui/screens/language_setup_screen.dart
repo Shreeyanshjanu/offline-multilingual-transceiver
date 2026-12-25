@@ -156,9 +156,16 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen>
                     LinearProgressIndicator(
                         value: widget.modelManager.progressFor(active)),
                     Text(widget.modelManager.statusFor(active)),
-                    const Text(
-                        'The current download continues in the background. '
-                        'Return here to finish setup.'),
+                    if (widget.modelManager.canRestart)
+                      TextButton.icon(
+                        icon: const Icon(Icons.refresh),
+                        onPressed: widget.modelManager.restartPaused,
+                        label: const Text('Restart this file from 0%'),
+                      )
+                    else
+                      const Text(
+                          'The current download continues in the background. '
+                          'Return here to finish setup.'),
                   ],
                   if (_error != null) ...[
                     const SizedBox(height: 12),

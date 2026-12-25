@@ -68,7 +68,7 @@ class _RadioAudioControlsState extends State<RadioAudioControls> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Flexible(
+              const Flexible(
                 child: Text(
                   'Incoming Voice Volume',
                   overflow: TextOverflow.ellipsis,
@@ -99,7 +99,7 @@ class _RadioAudioControlsState extends State<RadioAudioControls> {
             color: Colors.transparent,
             child: SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: Text('Emergency Voice Volume Boost',
+              title: const Text('Emergency Voice Volume Boost',
                   style: AppTypography.bodyMd),
               subtitle: Text(
                 'Play incoming SOS speech at maximum volume, then restore the previous volume.',

@@ -32,7 +32,7 @@ class MessagesScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(
+                          const Text(
                             'RECENT DISPATCHES',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -93,16 +93,16 @@ class MessagesScreen extends StatelessWidget {
   }
 
   Widget _buildEmptyState() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40),
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 40),
       child: Center(
         child: Column(
           children: <Widget>[
-            const Icon(Icons.chat_bubble_outline,
+            Icon(Icons.chat_bubble_outline,
                 size: 48, color: AppColors.outlineVariant),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text('No messages yet', style: AppTypography.headlineSm),
-            const SizedBox(height: 4),
+            SizedBox(height: 4),
             Text('Mesh transmissions will log here offline',
                 style: AppTypography.bodySm),
           ],
