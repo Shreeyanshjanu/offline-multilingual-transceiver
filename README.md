@@ -1,471 +1,191 @@
-# iTantra – Offline Multilingual Voice Communication
+<p align="center">
+  <a href="https://shreeyanshjanu.github.io/offline-multilingual-transceiver/"><img width="100%" src="docs/media/itantra.svg" alt="iTantra: Push to talk. Even offline. Open the interactive site."></a>
+</p>
+<p align="center">
+  <a href="https://shreeyanshjanu.github.io/offline-multilingual-transceiver/#how"><strong>Interactive demo</strong></a> &nbsp; · &nbsp;
+  <a href="https://shreeyanshjanu.github.io/offline-multilingual-transceiver/#languages"><strong>Pack calculator</strong></a> &nbsp; · &nbsp;
+  <a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#device-tests">Device tests</a> &nbsp; · &nbsp;
+  <a href="docs/firebase-hosting.md">Firebase setup</a>
+</p>
+<p align="center">
+  <a href="lib/app/ui/"><img alt="Flutter UI" src="https://img.shields.io/badge/Flutter-UI-172629?style=flat-square&amp;logo=flutter&amp;logoColor=54C5F8"></a>
+  <a href="lib/app/services/"><img alt="Dart services" src="https://img.shields.io/badge/Dart-services-172629?style=flat-square&amp;logo=dart&amp;logoColor=71CBFD"></a>
+  <a href="android/app/src/main/kotlin/com/sih/voicebridge/"><img alt="Kotlin native bridge" src="https://img.shields.io/badge/Kotlin-native-172629?style=flat-square&amp;logo=kotlin&amp;logoColor=C19BFF"></a>
+  <a href="android/app/build.gradle"><img alt="Android API 24 or newer" src="https://img.shields.io/badge/Android-API%2024%2B-172629?style=flat-square&amp;logo=android&amp;logoColor=88F6A3"></a>
+  <a href="docs/firebase-hosting.md"><img alt="Optional Firebase Hosting" src="https://img.shields.io/badge/Firebase-Hosting-172629?style=flat-square&amp;logo=firebase&amp;logoColor=FFCA28"></a>
+</p>
 
-iTantra is an Android application developed for the Smart India Hackathon (SIH). It is designed for low-latency voice communication over a local network using on-device speech recognition and speech synthesis.
+# iTantra
 
-## Current Working Flow
+iTantra turns Android phones on the same Wi-Fi network or hotspot into a push-to-talk group. Speak into one phone and the others receive **text, not recorded audio**. They can display the message or read it aloud with a locally installed voice.
 
-```
-Voice input
-   ↓
-Offline STT
-   ↓
-Text message
-   ↓
-TCP over local Wi-Fi / hotspot
-   ↓
-Receiving device
-   ↓
-TTS
-   ↓
-Voice output
-```
+Built for the Smart India Hackathon. After the initial model download, local dispatch works without internet. The app recognizes speech in ten languages; it does **not** translate between them.
 
-Typed messages can also be sent and converted to speech.
+## Inside the app
 
-## Technology Stack
+<p align="center">
+  <a href="site/media/talk.png"><img width="29%" src="site/media/talk.png" alt="Talk: select a network role and hold to speak"></a> &nbsp;
+  <a href="site/media/received.png"><img width="29%" src="site/media/received.png" alt="Receive: radio check from Base"></a> &nbsp;
+  <a href="site/media/messages.png"><img width="29%" src="site/media/messages.png" alt="Messages: the same dispatch in the inbox"></a>
+</p>
+<p align="center"><strong>Talk &nbsp; / &nbsp; Receive &nbsp; / &nbsp; Messages</strong><br>Tap a phone to open its full capture.</p>
 
-- **Flutter / Dart** — application UI
-- **Kotlin** — native Android integration
-- **Sherpa-ONNX** — offline speech processing
-- **ONNX** — local speech models
-- **TCP sockets** — local-network communication
-- **Android** — target platform
+## Quick start
 
-## Project Structure
+Install [Flutter](https://docs.flutter.dev/get-started/install), the Android SDK, platform tools and a compatible JDK. Connect an Android 7.0 or newer phone with USB debugging enabled. For app-only work, see the lightweight clone option before fetching the model repository.
 
-```
-SIH/
-├── android/
-│   └── app/src/main/kotlin/com/sih/voicebridge/
-│       ├── bridge/          # Flutter channel dispatch
-│       ├── connection/      # Optional native background TCP service
-│       ├── download/        # Persistent Android model downloads
-│       ├── location/        # GPS integration
-│       ├── network/         # Wi-Fi gateway discovery
-│       └── pipeline/        # Audio capture, STT, TTS, and orchestration
-├── assets/
-│   └── models/              # STT/TTS manifests and release source assets
-├── lib/
-│   ├── main.dart
-│   └── app/
-│       ├── app.dart         # Setup and app initialization
-│       ├── models/
-│       ├── services/        # Downloads, storage, TCP, and native bridge
-│       │   └── native_bridge/
-│       ├── state/           # Controller and private event/message/benchmark helpers
-│       ├── theme/
-│       └── ui/
-│           ├── app_shell.dart
-│           ├── screens/    # Language setup, Talk, and Messages
-│           └── widgets/
-│               ├── talk/
-│               ├── messages/
-│               ├── profile/
-│               └── settings/
-├── test/
-├── docs/
-├── pubspec.yaml
-└── README.md
-```
+<details>
+<summary><strong>Skip the large Git LFS files in PowerShell</strong></summary>
 
-The screens compose focused widgets. `AppController` owns shared application
-state; its private library parts handle native events, message dispatch, and
-benchmark recording. `NativeBridgeService` retains its public API while device
-and download channel methods live under `services/native_bridge/`.
+Set `$env:GIT_LFS_SKIP_SMUDGE = '1'` before cloning. After cloning run `Remove-Item Env:GIT_LFS_SKIP_SMUDGE`. Run `git lfs pull` later if you want to build a model mirror. The APK includes manifests, not the ONNX weights.
 
-See the [UI map and user flows](docs/UI_MAP_AND_USER_FLOWS.md) for the active
-screens and their responsibilities.
+</details>
 
-## Requirements
-
-Install the following before running the project:
-
-- Git
-- Flutter SDK
-- Android Studio
-- Android SDK
-- Android SDK Platform Tools
-- Android emulator or a physical Android phone
-
-> A physical Android phone is recommended for testing the microphone, speaker, STT, TTS, and local-network communication.
-
-## Install Flutter
-
-Install Flutter from the official Flutter documentation:
-
-https://docs.flutter.dev/get-started/install
-
-Verify the installation:
-
-```bash
-flutter --version
-```
-
-Then run:
-
-```bash
-flutter doctor
-```
-
-Fix any Android/Flutter setup issues reported by `flutter doctor`.
-
-Check connected devices:
-
-```bash
-flutter devices
-```
-
-## Clone the Repository
-
-```bash
+```sh
 git clone https://github.com/Shreeyanshjanu/offline-multilingual-transceiver.git
 cd offline-multilingual-transceiver
-```
-
-Install Flutter dependencies:
-
-```bash
+flutter doctor
 flutter pub get
-```
-
-## Run the Application
-
-Connect an Android phone with USB debugging enabled, or start an emulator.
-
-Check devices:
-
-```bash
 flutter devices
-```
-
-Run the application:
-
-```bash
 flutter run
 ```
 
-To select a specific device:
+1. **Prepare both phones.** Allow microphone access, choose one or two languages and tap **Download & Continue**. Set a callsign and role. Turn off location sharing unless you want coordinates attached.
+2. **Start the host.** Connect both phones to a trusted Wi-Fi network or hotspot. On the first phone choose **Host Mesh** and **Start Leader Mesh**.
+3. **Join the group.** On the second phone select **Join Squad** and connect to the host on TCP port `7070`. A listening host still needs a peer.
+4. **Send a radio check.** Hold the green button, wait for the listening state, speak and release. Check **Messages** on the other phone. Typed dispatches also work.
 
-```bash
-flutter run -d DEVICE_ID
+> [!IMPORTANT]
+> Messages use plain TCP. Use a trusted network. SOS sends a group message, not a call to emergency services. This prototype is not a replacement for an emergency radio.
+
+## Message flow
+
+```mermaid
+flowchart LR
+    A([Hold to talk]) --> B[On-device recognition]
+    B --> C[Text message]
+    T([Type]) --> C
+    C --> D[Local host · TCP 7070]
+    D --> E[Peer inbox]
+    E --> F[Optional local playback]
+    classDef edge fill:#12291f,stroke:#75dc98,color:#cdfbe0
+    classDef relay fill:#102735,stroke:#67c6e2,color:#cbeafa
+    class A,T,E,F edge
+    class D relay
 ```
 
-Example:
+<details>
+<summary><strong>Trace a message across three phones</strong></summary>
 
-```bash
-flutter run -d ZA222MVV6T
+```mermaid
+sequenceDiagram
+    participant A as Phone A · sender
+    participant H as Phone B · host
+    participant C as Phone C · receiver
+    A->>A: Decode speech locally
+    A->>H: UTF-8 JSON with message ID and language
+    H->>H: Validate and display
+    H->>C: Forward without echoing to sender
+    C->>C: Display and optionally speak
 ```
 
-## Testing Communication
+The [TCP service](lib/app/services/tcp_message_service.dart) handles newline-delimited JSON and partial frames. See [transport validation](docs/setup-validation.md) for recovery and framing tests.
 
-The application uses a local TCP network. The current application port is:
+</details>
 
-```
-7070
-```
+<details>
+<summary><strong>Keep messages active in the background</strong></summary>
 
-A typical setup is:
+In radio settings, enable **Keep Connection Active in Background** before starting or joining. The Android foreground service handles the connection and incoming messages. **Disconnect** from the notification or app to stop it. Forced stops and vendor battery settings can interrupt background work.
 
-```
-Phone B ──┐
-Phone C ──┼──> Phone A (Server / Relay)
-Phone D ──┘
-```
+Read the [background guide](docs/background-connection.md) and [lifecycle checks](docs/background-validation.md).
 
-One device runs as the server/relay and other devices connect to it.
+</details>
 
-Messages are transmitted as text rather than raw voice audio. The receiving device performs TTS locally.
+## Language packs
 
-### Background Connection
+[Calculate a download](https://shreeyanshjanu.github.io/offline-multilingual-transceiver/#languages) or inspect the [model manifest](assets/models/stt/model_manifest.json). Sizes below are approximate decimal MB, including tokenizer data.
 
-In Talk, open Radio diagnostics and settings and enable **Keep Connection Active
-in Background**, then start or join a mesh. The native Android foreground service
-keeps the connection active when the app is minimized or removed from Recents.
-Incoming messages are stored locally and use native TTS. Disconnect in the app
-or notification stops the service and cancels reconnect attempts.
+| Selection | Languages | Download |
+| :--- | :--- | ---: |
+| English | English | 131.7 MB |
+| One Indic | Hindi, Gujarati, Marathi, Kannada, Malayalam, Tamil, Telugu, Bengali or Odia | 197.7 MB |
+| English + one Indic | Any mixed pair | 329.3 MB |
+| Two Indic | One shared tokenizer | 395.3 MB |
 
-See the [background connection guide](docs/background-connection.md) for setup,
-lifecycle behavior, build commands, and Android limitations, and the
-[validation results](docs/background-validation.md) for tested scenarios.
+<details>
+<summary><strong>How are downloads hosted, checked and recovered?</strong></summary>
 
-## Working on the UI
+Builds configured with `FIREBASE_HOSTING_SITE` request files from Firebase Hosting. Eligible HTTP or transfer failures trigger one attempt against [GitHub Releases](https://github.com/Shreeyanshjanu/offline-multilingual-transceiver/releases/tag/v0.1.0-models). Unconfigured builds use GitHub directly. No cloud service is involved in message delivery.
 
-Most UI development happens inside:
-
-```
-lib/
-```
-
-Start by exploring:
-
-```
-lib/app/ui/screens/
-lib/app/ui/widgets/
-lib/app/theme/
+```mermaid
+flowchart TD
+    Start[Select language] --> Local{Files verified?}
+    Local -->|Yes| Ready[Ready offline]
+    Local -->|No| Source{Firebase configured?}
+    Source -->|Yes| F[Firebase Hosting]
+    Source -->|No| G[GitHub Releases]
+    F -->|Eligible failure| G
+    F --> Check{Size and SHA-256 match?}
+    G --> Check
+    Check -->|Yes| Install[Install verified file]
+    Install --> Local
+    Check -->|No| Reject[Reject and offer retry]
 ```
 
-UI contributors can work on:
+Android can resume a paused download automatically. **Restart this file from 0%** starts only the paused file over. Verified models and the rest of the queue are preserved. [Configure and test Firebase Hosting](docs/firebase-hosting.md).
 
-- Screens
-- Widgets
-- Layouts
-- Colors
-- Typography
-- Spacing
-- Icons
-- Animations
-- Themes
-- User experience
+</details>
 
-### Important
+## Device tests
 
-If you are working only on the UI, avoid changing the underlying:
+**25 December 2026 · Moto G85 5G · Android 16 · Debug build.** The English pack was verified and loaded over USB after a network pause. This session did not validate a production Firebase download.
 
-- `android/`
-- `assets/models/`
-- native MethodChannels
-- STT pipeline
-- TTS pipeline
-- TCP/networking
+| Check | Result | Coverage |
+| :--- | :--- | :--- |
+| [Flutter](test/) | 79 passed | UI, state, model recovery and messaging |
+| [Kotlin](android/app/src/test/) | 13 passed | Native audio pipeline and local sockets |
+| [Android device](android/app/src/androidTest/) | 6 passed | Microphone handoff, recognition, protocol and persistence |
+| [Firebase Hosting emulator](tools/firebase-models.mjs) | 12 / 12 files | 1,910,079,371 bytes verified against the manifest |
+| Host relay | Passed | Phone forwarded a test between two ADB clients and displayed the message |
+| Dart analysis | Clean | No issues in `lib` or `test` |
 
-...unless your task specifically requires it.
+[![Per-phrase decode times on Android](docs/media/english-decode.svg)](docs/device-check.md)
 
-The native speech pipeline is sensitive, so UI changes should preferably remain within the Flutter layer.
+Each bar is **one decode of a synthetic English phrase**, not total latency or a human accuracy score. All four phrases matched after case and punctuation normalization. [Read the measurements and test commands](docs/device-check.md).
 
-## Flutter Hot Reload
+<details>
+<summary><strong>What still needs field testing?</strong></summary>
 
-Run:
+- Two physical phones on Wi-Fi and a hotspot, including reconnection.
+- Human speech in noisy conditions and recognition with each Indic pack.
+- Audible playback on the target devices with installed offline voices.
+- Fresh downloads and interrupted transfers from a live Firebase site.
 
-```bash
-flutter run
-```
+</details>
 
-After changing Dart UI code, save the file and Flutter will normally hot-reload the application.
+## Developer map
 
-If needed, press `r` in the Flutter terminal for hot reload. For a full restart, press `R`.
+| Area | Start here |
+| :--- | :--- |
+| Flutter | [Screens](lib/app/ui/screens/) · [Widgets](lib/app/ui/widgets/) · [Theme](lib/app/theme/) · [UI flows](docs/UI_MAP_AND_USER_FLOWS.md) |
+| State and downloads | [Controller](lib/app/state/app_controller.dart) · [Models](lib/app/services/model_manager.dart) · [Verification](lib/app/services/model_download_service.dart) |
+| Native Android | [Speech pipeline](android/app/src/main/kotlin/com/sih/voicebridge/pipeline/) · [Downloads](android/app/src/main/kotlin/com/sih/voicebridge/download/) · [Background relay](android/app/src/main/kotlin/com/sih/voicebridge/connection/) |
+| Website | [Static files](site/) · [Live guide](https://shreeyanshjanu.github.io/offline-multilingual-transceiver/) |
 
-## Build an APK
+<details>
+<summary><strong>Troubleshooting and contributing</strong></summary>
 
-Debug APK:
+- **No device:** Run `adb devices`, unlock the phone and accept USB debugging. Use `flutter run -d DEVICE_ID` for multiple phones.
+- **No speech:** Check the microphone permission, model status and installed Android voices. See [STT diagnostics](docs/stt-validation.md).
+- **No peers:** Check the host address, port and hotspot client isolation.
+- **Build trouble:** Run `flutter clean`, `flutter pub get` and `flutter build apk --debug`. The APK is under `build/app/outputs/flutter-apk/`. Cleaning also removes staged Hosting assets. Release currently uses debug signing; configure production signing before distribution.
+- **Changes:** Use a feature branch and open a pull request. Keep UI-only edits in Flutter when practical. Run `flutter analyze lib test`, `flutter test` and an Android build. Exclude secrets, private captures and model exports.
 
-```bash
-flutter build apk --debug
-```
+</details>
 
-Normally generated at:
+### Licensing
 
-```
-build/app/outputs/flutter-apk/app-debug.apk
-```
+A final project distribution license has not been declared. Check model and library terms before redistribution. The bundled fonts include their licenses: [Space Grotesk](assets/fonts/spacegrotesk/OFL.txt), [Plus Jakarta Sans](assets/fonts/plusjakartasans/OFL.txt) and [JetBrains Mono](assets/fonts/jetbrainsmono/OFL.txt).
 
-Release APK:
-
-```bash
-flutter build apk --release
-```
-
-Normally generated at:
-
-```
-build/app/outputs/flutter-apk/app-release.apk
-```
-
-## Native Android Code
-
-Native code is located under:
-
-```
-android/app/src/main/kotlin/
-```
-
-Speech recognition code is located under:
-
-```
-android/app/src/main/kotlin/com/sih/voicebridge/pipeline/
-```
-
-`SttEngine.kt` manages STT sessions and language changes. `SttAssetResolver.kt`
-locates installed models; `SherpaOnnxBackendFactory.kt`,
-`SherpaOnnxReflectiveBackend.kt`, and `SttReflection.kt` handle Sherpa integration.
-Shared STT interfaces live in `SttContracts.kt`.
-
-`TtsEngine.kt` chooses the speech backend. Model resolution, Android system TTS,
-and Piper/Sherpa TTS live in `TtsModelResolver.kt`, `AndroidSystemTtsBackend.kt`,
-and `PiperSherpaTtsBackend.kt`, with shared types in `TtsContracts.kt`.
-
-> Do not modify native speech-processing code for a UI-only task.
-
-## Offline Models
-
-Speech model manifests and release source assets are stored under:
-
-```
-assets/models/
-```
-
-The application is designed to process speech locally without depending on cloud speech APIs.
-
-On first launch, select up to two of the ten available languages. Internet access is required to download their STT models and tokenizers. Android DownloadManager owns the current transfer while the app is backgrounded. Reopening setup restores the queue and verifies both files before enabling recognition.
-
-The APK includes model manifests only. Downloaded models keep the existing internal `files/stt_models/` paths. Model binaries retained in this repository are release assets. Android TTS availability depends on the voices installed on the device.
-
-See [setup and transport validation](docs/setup-validation.md) for automated checks and Home/resume testing.
-
-> Model files can be large. Do not add or replace large model files without checking their size and licensing first.
-
-## Git Workflow
-
-Do not work directly on `main` for new features.
-
-Create a feature branch:
-
-```bash
-git checkout -b ui-improvement
-```
-
-Make and test your changes.
-
-Check:
-
-```bash
-git status
-git diff
-```
-
-Commit:
-
-```bash
-git add .
-git commit -m "Improve application UI"
-```
-
-Push:
-
-```bash
-git push -u origin ui-improvement
-```
-
-Then create a Pull Request on GitHub.
-
-Example branches:
-
-```
-main
-├── ui-improvement
-├── improve-stt-accuracy
-└── emergency-ui
-```
-
-## Before Creating a Pull Request
-
-Run:
-
-```bash
-flutter analyze
-```
-
-and:
-
-```bash
-flutter test
-```
-
-then:
-
-```bash
-flutter build apk --debug
-```
-
-Also verify:
-
-- [ ] UI works on Android
-- [ ] Voice communication still works
-- [ ] Typed messages still work
-- [ ] TCP communication still works
-- [ ] No API keys or passwords were committed
-- [ ] No generated build directories were committed
-- [ ] Changes are on a feature branch
-
-## Troubleshooting
-
-**Flutter is not recognized**
-
-Make sure Flutter's bin directory is in PATH, then restart the terminal:
-
-```bash
-flutter --version
-```
-
-**Android device is not detected**
-
-Run:
-
-```bash
-flutter devices
-```
-
-For a physical phone, enable Developer Options and USB debugging and accept the computer authorization prompt.
-
-You can also check:
-
-```bash
-adb devices
-```
-
-**Multiple Android devices are connected**
-
-List devices:
-
-```bash
-flutter devices
-```
-
-Then select one:
-
-```bash
-flutter run -d DEVICE_ID
-```
-
-**Build problems after dependency changes**
-
-Try:
-
-```bash
-flutter clean
-flutter pub get
-flutter build apk --debug
-```
-
-## Development Roadmap
-
-Current development priorities include:
-
-- Improve STT accuracy
-- Improve microphone/audio processing
-- Add more Indian languages
-- Improve offline TTS
-- Improve Flutter UI/UX
-- Improve emergency communication
-- Test on low- and mid-range Android devices
-- Measure latency, CPU, RAM, and APK size
-
-## Contributing
-
-For UI contributors:
-
-1. Clone the repository
-2. Install Flutter and Android tooling
-3. Create a feature branch
-4. Make UI changes in `lib/`
-5. Test on Android
-6. Run `flutter analyze`
-7. Build a debug APK
-8. Commit your changes
-9. Push your branch
-10. Create a Pull Request
-
-## License
-
-Add the project's final license information here before public release.
-
-Third-party libraries and speech models may have separate licenses. Check their licenses before redistribution.
+[Back to the top](#itantra)

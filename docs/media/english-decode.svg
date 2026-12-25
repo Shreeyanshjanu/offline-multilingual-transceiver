@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 300" width="850" height="300" role="img" aria-labelledby="title desc">
+<title id="title">Offline English recognition: time spent decoding</title>
+<desc id="desc">Fire 63.18 milliseconds, wire 62.41, live wire 82.94 and not a fire 82.87. Each phrase was synthesized once. This is not end-to-end latency.</desc>
+<rect width="850" height="300" rx="16" fill="#0d1618"/>
+<g font-family="Arial, Helvetica, sans-serif" font-size="19">
+<text x="32" y="43" font-weight="bold" fill="#f5faf7" font-size="24">English decoding time</text>
+<text x="817" y="43" text-anchor="end" fill="#a7baba" font-size="17">Moto G85 5G  /  Android 16</text>
+  <g transform="translate(0 92)"><text x="34" y="6" fill="#d7e3e3">fire</text><rect x="178" y="-10" width="510" height="20" rx="4" fill="#203233"/><rect x="178" y="-10" width="322.2" height="20" rx="4" fill="#88f6a3"/><text x="714" y="6" fill="#ebf6f4">63.18 ms</text></g>
+  <g transform="translate(0 140)"><text x="34" y="6" fill="#d7e3e3">wire</text><rect x="178" y="-10" width="510" height="20" rx="4" fill="#203233"/><rect x="178" y="-10" width="318.3" height="20" rx="4" fill="#88f6a3"/><text x="714" y="6" fill="#ebf6f4">62.41 ms</text></g>
+  <g transform="translate(0 188)"><text x="34" y="6" fill="#d7e3e3">live wire</text><rect x="178" y="-10" width="510" height="20" rx="4" fill="#203233"/><rect x="178" y="-10" width="423.0" height="20" rx="4" fill="#88f6a3"/><text x="714" y="6" fill="#ebf6f4">82.94 ms</text></g>
+  <g transform="translate(0 236)"><text x="34" y="6" fill="#d7e3e3">not a fire</text><rect x="178" y="-10" width="510" height="20" rx="4" fill="#203233"/><rect x="178" y="-10" width="422.6" height="20" rx="4" fill="#88f6a3"/><text x="714" y="6" fill="#ebf6f4">82.87 ms</text></g>
+<text x="178" y="277" fill="#b3c7c5" font-size="15">0 ms</text><text x="688" y="277" text-anchor="end" fill="#b3c7c5" font-size="15">100 ms</text>
+</g>
+</svg>
