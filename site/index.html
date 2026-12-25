@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090e10">
+  <meta name="description" content="iTantra is an offline Android transceiver. Send speech as text over local Wi-Fi, explore ten recognition languages and plan your setup.">
+  <title>iTantra | Offline multilingual transceiver</title>
+  <link rel="icon" href="media/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="media/SpaceGrotesk.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="site.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.2c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.73.08-.72.08-.72 1.16.08 1.78 1.2 1.78 1.2 1.04 1.79 2.72 1.27 3.39.98.11-.75.41-1.27.74-1.56-2.58-.29-5.29-1.29-5.29-5.73 0-1.26.45-2.3 1.2-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.32 3.2 1.19A11 11 0 0 1 12 6.25c.99 0 1.98.13 2.9.39 2.22-1.51 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.82 1.2 1.86 1.2 3.12 0 4.46-2.72 5.43-5.31 5.72.42.36.79 1.07.79 2.16v3.22c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+  <symbol id="radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header id="top"><div class="wrap bar">
+  <a class="brand" href="#top"><img src="media/mark.svg" alt="" width="38" height="38">iTantra</a>
+  <nav id="nav" aria-label="Main"><a href="#how">How it works</a><a href="#languages">Languages</a><a href="#setup">Setup guide</a></nav>
+  <a class="repo" href="https://github.com/Shreeyanshjanu/offline-multilingual-transceiver"><svg><use href="#github"/></svg> GitHub <svg><use href="#out"/></svg></a>
+  <button id="menu" aria-expanded="false" aria-label="Toggle menu" aria-controls="nav"><svg><path d="M2 7h20M2 16h20"/></svg></button>
+</div></header>
+<main id="main">
+  <section class="hero" aria-label="Overview">
+    <canvas id="terrain" aria-hidden="true"></canvas>
+    <div class="wrap lead">
+      <div class="intro">
+        <div class="eyebrow"><svg><use href="#radio"/></svg> Android transceiver</div>
+        <h1>Push to talk.<br><em>Even offline.</em></h1>
+        <p>Send voice and text across a local Wi-Fi network or hotspot. iTantra recognizes speech in 10 languages, right on your phone.</p>
+        <div class="actions">
+          <a class="button" href="#setup">Get started <svg><use href="#arrow"/></svg></a>
+          <button id="demo"><span><svg><use href="#play"/></svg></span> Try the demo</button>
+        </div>
+      </div>
+      <figure aria-label="Android app screenshots">
+        <div class="phone"><img id="screen" src="media/talk.png" width="720" height="1480" alt="Talk screen with the Hold to Talk button and host controls" fetchpriority="high"></div>
+        <figcaption>
+          <button aria-label="Previous screenshot" id="prev"><svg><use href="#arrow"/></svg></button>
+          <span id="shot" aria-live="polite">01 / 03 &nbsp; Talk</span>
+          <button aria-label="Next screenshot" id="next"><svg><use href="#arrow"/></svg></button>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <div class="strip"><div class="wrap features">
+    <div><svg viewBox="0 0 24 24"><path d="M2 8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8 16a6 6 0 0 1 8 0"/><circle cx="12" cy="20" r="1"/></svg>Local Wi-Fi</div>
+    <div><svg viewBox="0 0 24 24"><path d="M2 5h12M8 2v3M4 8q2 5 8 8M12 5q-1 8-10 12M12 22l5-13 5 13m-8-4h6"/></svg>10 languages</div>
+    <div><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9Z"/></svg>On-device speech</div>
+    <div><svg viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></svg>Text dispatch</div>
+  </div></div>
+  <section class="wrap chapter" id="how">
+    <div class="kicker">01 &nbsp;/&nbsp; How it works</div>
+    <h2>What travels over Wi-Fi?</h2>
+    <p class="summary">Your words, not the recording. The sender turns speech into text. The receiver can read it aloud using an installed voice.</p>
+    <div class="walk">
+      <div class="steps" aria-label="Example transmission">
+        <button aria-pressed="true" data-step="0"><b>01</b>Hold to talk</button>
+        <button aria-pressed="false" data-step="1"><b>02</b>Transcribe locally</button>
+        <button aria-pressed="false" data-step="2"><b>03</b>Relay the text</button>
+        <button aria-pressed="false" data-step="3"><b>04</b>Read or listen</button>
+      </div>
+      <div class="display">
+        <div class="scope"><span>Example transmission</span><span id="counter">01 / 04</span></div>
+        <div class="signal" aria-hidden="true"></div>
+        <div aria-live="polite"><h3 id="example">“Radio check. Team Alpha, stand by.”</h3><p id="detail">The sender holds the talk button, speaks, then releases it. This demo uses a sample, not your microphone.</p></div>
+        <button class="textlink" id="advance">Next step <svg><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section class="band" id="languages"><div class="wrap chapter">
+    <div class="kicker">02 &nbsp;/&nbsp; Languages</div>
+    <h2>Choose your speech packs.</h2>
+    <p class="summary">Select up to two languages to estimate the first download. Each pack recognizes speech in that language. iTantra doesn’t translate between languages.</p>
+    <div class="planner">
+      <div class="options" aria-label="Speech packs"></div>
+      <div class="size">
+        <small>Estimated download</small>
+        <output aria-live="polite" id="total">131.7 MB</output>
+        <div class="meter" aria-hidden="true"><i></i><i></i></div>
+        <div id="breakdown"></div>
+        <p id="hint" role="status">English includes its own tokenizer. Indic packs share one.</p>
+      </div>
+    </div>
+  </div></section>
+  <section class="wrap chapter setup" id="setup">
+    <div class="kicker">03 &nbsp;/&nbsp; Setup guide</div>
+    <h2>Start a local channel.</h2>
+    <div class="guide">
+      <div><p>Use two Android phones on the same Wi-Fi or hotspot. You’ll need internet for the first model download and any missing offline voices.</p><a class="textlink" href="https://github.com/Shreeyanshjanu/offline-multilingual-transceiver#readme">Open the README <svg><use href="#out"/></svg></a></div>
+      <div>
+        <details open><summary>Build and install</summary><p>Install Flutter, Android SDK and JDK 17 or newer. Enable USB debugging and run these commands for each phone.</p>
+        <pre><code id="commands">git clone https://github.com/Shreeyanshjanu/offline-multilingual-transceiver.git
+cd offline-multilingual-transceiver
+flutter pub get
+flutter run</code></pre><button class="textlink" id="copy">Copy commands</button></details>
+        <details><summary>Prepare both phones</summary><p>Allow microphone access, choose one or two speech packs and tap Download &amp; Continue. Set a callsign and role. Leave GPS off unless you want to include your location in messages.</p></details>
+        <details><summary>Connect and talk</summary><p>One phone selects Host Mesh and starts the leader mesh. The second selects Join Squad and connects to the host on TCP port 7070. Use a trusted network that permits device-to-device traffic. Hold to talk, wait for listening, speak, then release.</p></details>
+        <details><summary>What if a download pauses?</summary><p>Check your connection and let Android resume. If the file stays paused, use Restart this file from 0% in the updated build. Files that have already passed verification are kept.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap bar"><a class="brand" href="#top"><img src="media/mark.svg" alt="" width="32" height="32">iTantra</a><span>Smart India Hackathon project</span><a href="#top">Back to top ↑</a></div></footer>
+</body>
+</html>
